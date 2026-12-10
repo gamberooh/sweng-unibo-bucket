@@ -1,3 +1,11 @@
+/**
+ * Factory Method minimal implementation
+ * Mezzo: common data interface
+ * Furgone, Nave: data classes
+ * LogisticCreator: factory method class
+ * LogisticaMarittima, LogisitcaStradale: concrete method classes
+ */
+
 interface Mezzo {
     void consegna();
     void viaggia();
