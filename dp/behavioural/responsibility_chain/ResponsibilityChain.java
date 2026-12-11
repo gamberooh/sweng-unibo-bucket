@@ -39,6 +39,7 @@ abstract class Approver {
         return threshold;
     }
 
+    // none of the approvers can redefine this method -> template method
     public final void handleReq(double money) throws RequestNotHandledException {
         if(money <= threshold) {
             approve(money);
@@ -49,6 +50,7 @@ abstract class Approver {
         }
     }
 
+    // approvers can only define their own way to refund
     protected abstract void approve(double money);
 
 }
@@ -89,12 +91,29 @@ class Director extends Approver {
     }
 }
 
+class Thief extends Approver {
+
+    private double amount = 0;
+
+    public Thief(Approver successor) {
+        super(successor, 10000);
+    }
+    public Thief() {
+        super(10000);
+    }
+
+    @Override
+    public void approve(double money) {
+        amount += money; 
+        money = 0;
+        System.out.println("[thief] refunded " + money + " and kept " + amount);
+    }
+}
+
 
 public class ResponsibilityChain {
-    public static void main(String[] args) {
-        Approver chain = new TeamLeader(new Manager(new Director()));
-        double[] requests = {50, 450, 3200, 8000};
 
+    public static void check(double[] requests, Approver chain) {
         for (double amount : requests) {
             try {
                 System.out.print("Request " + amount + "€ -> ");
@@ -103,5 +122,15 @@ public class ResponsibilityChain {
                 System.out.println("REJECTED: " + e.getMessage());
             }
         }
+    }
+    public static void main(String[] args) {
+        Approver chain = new TeamLeader(new Manager(new Director()));
+        double[] requests = {50, 450, 3200, 8000};
+
+        check(requests, chain);
+
+        Approver thiefChain = new TeamLeader(new Manager(new Director(new Thief())));
+        check(requests, thiefChain);
+
     }
 }
