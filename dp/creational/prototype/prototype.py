@@ -54,7 +54,6 @@ if __name__ == "__main__":
     logistic.register_proto("water", ship_proto)
     logistic.register_proto("air", drone_proto)
 
-
     print()
     logistic.plan_delivery("street", "Books")
     print()
